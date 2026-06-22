@@ -1,0 +1,33 @@
+version: 1.0.{build}
+
+image: Visual Studio 2022
+platform: x64
+build: off
+
+install:
+  - ps: Install-Product node 20 x64
+  - ps: node -v
+  - ps: npm -v
+  - ps: choco install mpv -y --no-progress
+  - ps: |
+      New-Item -ItemType Directory -Force -Path "bin\mpv" | Out-Null
+      $mpv = Get-ChildItem -Path "C:\ProgramData\chocolatey" -Filter "mpv.exe" -Recurse -ErrorAction SilentlyContinue |
+        Where-Object { $_.FullName -notmatch "\\shims\\" } |
+        Select-Object -First 1
+      if (-not $mpv) { throw "mpv.exe not found after Chocolatey install" }
+      $mpvDir = Split-Path -Parent $mpv.FullName
+      Write-Host "Using MPV:" $mpv.FullName
+      Write-Host "Copying MPV folder:" $mpvDir
+      Copy-Item -Path (Join-Path $mpvDir "*") -Destination "bin\mpv" -Recurse -Force
+      if (-not (Test-Path "bin\mpv\mpv.exe")) { throw "MPV bundle copy failed" }
+  - npm install
+
+build_script:
+  - npm run dist
+
+artifacts:
+  - path: release\*.exe
+    name: AMR-TV-Windows-EXE
+
+cache:
+  - node_modules

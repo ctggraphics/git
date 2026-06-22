@@ -1,0 +1,13 @@
+AMR TV Windows Build Steps
+
+1) Extract this ZIP.
+2) Upload/replace ALL files in your GitHub repo root.
+3) Commit changes.
+4) AppVeyor -> New Build.
+5) After success, open Artifacts and download AMR-TV-Setup-1.0.1.exe.
+
+Important fixes in this version:
+- No broken mpv.7z download.
+- AppVeyor installs MPV using Chocolatey and bundles it into the EXE.
+- Node installs as x64.
+- Artifact path is release\*.exe.
